@@ -1,0 +1,15 @@
+node_modules/
+.n8n/
+.env
+.env.*
+secrets/
+git-access/
+*.key
+*.pem
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.log
+*credential*.json
+*worker-token*
+__pycache__/

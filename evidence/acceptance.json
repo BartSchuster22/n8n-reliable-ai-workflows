@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-08",
+  "scope": "Isolated deterministic proof of concept",
+  "completed_cards": [
+    {
+      "id": "CARD-01",
+      "priority": 1,
+      "state": "DONE",
+      "attempt": 1,
+      "revision": 4,
+      "artifact_sha256": "6535aed01002753525b08aab7efb10b093cb66d8cee47cdef44108653fcb1e24"
+    },
+    {
+      "id": "CARD-02",
+      "priority": 2,
+      "state": "DONE",
+      "attempt": 2,
+      "revision": 8,
+      "artifact_sha256": "b39fbd7e9b2773a7175ea3855582fb1da600de7916a38a07e4f9a709f5271932"
+    },
+    {
+      "id": "CARD-03",
+      "priority": 3,
+      "state": "DONE",
+      "attempt": 1,
+      "revision": 4,
+      "artifact_sha256": "9ed1e2f23ed6048b3696af8101ce08697fb542c1254127cd0ccf99f693fabf1d"
+    }
+  ],
+  "unique_state_transitions": 16,
+  "escalation_verified": true,
+  "concurrent_state_test_commits": 1,
+  "real_ai_executions": 0,
+  "workflow_sha256": {
+    "poc-01.json": "818671e2d38552c48873a166b28b5a1280115423e8c98e42425536e1174e22d0",
+    "poc-02.json": "a98b0fb38b07407f23107b16853e3b2fc9292cb12f76f2d96fb33bc7cd1ac44c",
+    "poc-03.json": "0640c8c1485aff3ba951810df3ea1a1a130486a86b80f9b4fe8d5eabc0c96e89"
+  }
+}

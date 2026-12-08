@@ -1,0 +1,312 @@
+{
+  "id": "pocWorkflow00003",
+  "name": "AI Development Governance - Dynamic Recovery",
+  "active": false,
+  "nodes": [
+    {
+      "id": "dynamic-1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "dynamic-2",
+      "name": "Read State",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:18773/snapshot",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "pocWorkerAuth001",
+          "name": "PoC Worker Authentication"
+        }
+      }
+    },
+    {
+      "id": "dynamic-3",
+      "name": "Select Next Action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "jsCode": "\nconst state = $input.first().json;\nconst cards = state.cards;\nconst dependencies = state.dependencies;\n\nif ($runIndex >= 24) {\n  throw new Error('Transition safety limit reached');\n}\n\nif (cards.every(c => c.state === 'DONE')) {\n  return [{json: {\n    terminal: true,\n    outcome: 'ALL_DONE',\n    cards\n  }}];\n}\n\nif (cards.some(c => c.state === 'OWNER_REQUIRED')) {\n  return [{json: {\n    terminal: true,\n    outcome: 'OWNER_REQUIRED',\n    cards\n  }}];\n}\n\nlet card = cards.find(c =>\n  ['DEV_RUNNING','READY_FOR_QA','QA_RUNNING']\n    .includes(c.state)\n);\n\nif (!card) {\n  card = cards.find(c =>\n    c.state === 'READY' &&\n    dependencies\n      .filter(d => d.card_id === c.id)\n      .every(d => cards.some(p =>\n        p.id === d.dependency_id &&\n        p.state === 'DONE'\n      ))\n  );\n}\n\nif (!card) {\n  return [{json: {\n    terminal: true,\n    outcome: 'BLOCKED',\n    cards\n  }}];\n}\n\nconst actions = {\n  READY: 'START_DEV',\n  DEV_RUNNING: 'DEV_COMPLETE',\n  READY_FOR_QA: 'START_QA',\n  QA_RUNNING: 'QA_COMPLETE'\n};\n\nconst action = actions[card.state];\n\nif (!action) throw new Error('Unknown state');\n\nconst worker =\n  card.state === 'DEV_RUNNING' ? 'dev' :\n  card.state === 'QA_RUNNING' ? 'qa' : null;\n\nreturn [{json: {\n  terminal: false,\n  needsWorker: worker !== null,\n  worker,\n  port: worker === 'dev' ? 18771 : 18772,\n  card: card.id,\n  attempt: card.attempt,\n  request: {\n    request_id:\n      card.id + '-' + card.revision + '-' + action,\n    card: card.id,\n    revision: card.revision,\n    action\n  }\n}}];\n"
+      }
+    },
+    {
+      "id": "dynamic-4",
+      "name": "Terminal State?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Terminal State?-condition",
+              "leftValue": "={{ $json.terminal }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "dynamic-5",
+      "name": "Final Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        60
+      ],
+      "parameters": {
+        "jsCode": "\nconst data = $input.first().json;\nreturn [{json: {\n  outcome: data.outcome,\n  completed: data.cards.filter(\n    c => c.state === 'DONE'\n  ).map(c => c.id),\n  cards: data.cards,\n  realAIExecutions: 0\n}}];\n"
+      }
+    },
+    {
+      "id": "dynamic-6",
+      "name": "Worker Required?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "Worker Required?-condition",
+              "leftValue": "={{ $json.needsWorker }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "dynamic-7",
+      "name": "Execute DEV or QA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"http://127.0.0.1:\" + $json.port + \"/execute\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({card:$json.card, attempt:$json.attempt}) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "pocWorkerAuth001",
+          "name": "PoC Worker Authentication"
+        }
+      }
+    },
+    {
+      "id": "dynamic-8",
+      "name": "Validate Worker Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        300
+      ],
+      "parameters": {
+        "jsCode": "\nconst response = $input.first().json;\nconst selected = $('Select Next Action').item.json;\n\nif (\n  response.role !== selected.worker ||\n  response.result.card !== selected.card ||\n  response.result.attempt !== selected.attempt ||\n  typeof response.replayed !== 'boolean'\n) {\n  throw new Error('Worker correlation mismatch');\n}\n\nreturn [{json: {\n  request: selected.request,\n  worker: selected.worker,\n  replayed: response.replayed\n}}];\n"
+      }
+    },
+    {
+      "id": "dynamic-9",
+      "name": "Commit State Transition",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        480
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18773/transition",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.request) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "pocWorkerAuth001",
+          "name": "PoC Worker Authentication"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read State": {
+      "main": [
+        [
+          {
+            "node": "Select Next Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Next Action": {
+      "main": [
+        [
+          {
+            "node": "Terminal State?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Terminal State?": {
+      "main": [
+        [
+          {
+            "node": "Final Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Worker Required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worker Required?": {
+      "main": [
+        [
+          {
+            "node": "Execute DEV or QA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Commit State Transition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute DEV or QA": {
+      "main": [
+        [
+          {
+            "node": "Validate Worker Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Worker Response": {
+      "main": [
+        [
+          {
+            "node": "Commit State Transition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit State Transition": {
+      "main": [
+        [
+          {
+            "node": "Read State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 120
+  }
+}
