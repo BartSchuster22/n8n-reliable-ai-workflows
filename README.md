@@ -92,6 +92,6 @@ The next step would be to connect actual AI execution services and evaluate the 
 - [Acceptance summary](evidence/acceptance.json): recorded results from the original test environment, not a fresh run in this repository.
 - [Technical notes](docs/technical-notes.md): architecture, prerequisites and limitations.
 
-- [Installation and reproduction](docs/installation.md): fresh Linux VM setup and acceptance harness. Scripts supplied; fresh-host execution pending verification.
+- [Installation and reproduction](docs/installation.md): isolated Linux instance setup and acceptance harness. Scripts supplied; isolated-instance execution pending verification.
 
-An authentic execution screenshot and fresh-host acceptance are pending. This repository is a private review draft, not yet a verified reproducible release. No live AI service or production system is included.
+An authentic execution screenshot and isolated-instance acceptance are pending. This repository is a private review draft, not yet a verified reproducible release. No live AI service or production system is included.

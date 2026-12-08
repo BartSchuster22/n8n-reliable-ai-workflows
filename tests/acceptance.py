@@ -1,6 +1,6 @@
 """One-shot recovery acceptance on the freshly installed demo; root required.
-Does not reset state. Run on a disposable host, with no editor or other
-orchestrator running. Writes private raw logs and a separate summary.
+Does not reset state. Run in the dedicated demo instance, with no demo editor or other
+demo orchestrator running. Writes private raw logs and a separate summary.
 """
 import hashlib
 import json
@@ -32,7 +32,7 @@ def call(port, path, body=None, auth=True):
 def health():
     for _ in range(20):
         try:
-            for role,port in (("dev",18771),("qa",18772),("state",18773)):
+            for role,port in (("dev",18871),("qa",18872),("state",18873)):
                 r=call(port,"/health")
                 assert r["role"] == role and r["uid"] != 0
             return
@@ -59,24 +59,24 @@ def count(db, sql):
     return db.execute(sql).fetchone()[0]
 
 for name in ("recovery.log","repeat.log","rerun-summary.json"):
-    assert not (BASE/"evidence"/name).exists(), "Existing evidence; use a fresh host"
+    assert not (BASE/"evidence"/name).exists(), "Existing evidence; do not overwrite"
 with sqlite3.connect(DB) as db:
     assert count(db,"SELECT COUNT(*) FROM cards WHERE state='READY' AND revision=0")==3
     assert count(db,"SELECT COUNT(*) FROM events")==0
 assert not list((BASE/"artifacts").iterdir())
 assert not list((BASE/"reports").iterdir())
 health()
-for port in (18771,18772,18773):
+for port in (18871,18872,18873):
     try:
         call(port,"/health",auth=False)
     except urllib.error.HTTPError as e:
         assert e.code==401
     else:
         raise AssertionError("Missing authentication")
-r=call(18773,"/transition",{"request_id":"CARD-01-0-START_DEV",
+r=call(18873,"/transition",{"request_id":"CARD-01-0-START_DEV",
     "card":"CARD-01","revision":0,"action":"START_DEV"})
 assert r["result"]["state"]=="DEV_RUNNING"
-r=call(18771,"/execute",{"card":"CARD-01","attempt":1})
+r=call(18871,"/execute",{"card":"CARD-01","attempt":1})
 assert r["replayed"] is False
 subprocess.run(["systemctl","restart",*SERVICES],check=True)
 health()
@@ -110,7 +110,7 @@ summary={"outcome":"PASS","cards_completed":3,"transitions":16,
          "worker_requests_after_restart":8,"replayed_worker_requests":1,
          "new_worker_requests":7,"repeat_worker_requests":0,
          "conditional_qa_retry":True,"hash_checks":4,"real_ai_executions":0,
-         "scope":"fresh-host recovery acceptance; not concurrent full workflows or crash recovery"}
+         "scope":"isolated-instance recovery acceptance; not concurrent full workflows or crash recovery"}
 with (BASE/"evidence/rerun-summary.json").open("x") as f:
     json.dump(summary,f,indent=2)
 print(json.dumps(summary,indent=2))

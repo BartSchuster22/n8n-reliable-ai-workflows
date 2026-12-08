@@ -2,7 +2,7 @@
 
 ## Tested baseline
 
-The original demonstration used n8n 2.50.8, Node.js 24.23.0, Python 3.12.3 and SQLite 3.45.1 on Linux. The workflow and worker files are copied without intentional source changes from the tested baseline. They are not yet a standalone installation.
+The original demonstration used n8n 2.50.8, Node.js 24.23.0, Python 3.12.3 and SQLite 3.45.1 on Linux. The workflow and worker files are copied without intentional source changes from the tested baseline. They are accompanied by an isolated-instance installer whose execution is pending.
 
 The workflow uses local HTTP endpoints (DEV 18771, QA 18772, state 18773) with an n8n HTTP Header Auth credential reference. A local token must be configured separately. No token, database, private key or original runtime log is included.
 
@@ -16,7 +16,7 @@ The recorded recovery run made eight worker requests: seven new executions and o
 
 ## Installation status
 
-The source files require the original directory layout (workers deployed into a bin directory, with sibling artifacts, reports and state directories), separate Linux users n8npoc, n8npoc-dev and n8npoc-qa, the SQLite schema and fixtures, authenticated local service configuration, and n8n credential setup. The setup directory now packages these prerequisites for a fresh Linux VM; the fresh-host run is pending. See [installation](installation.md). Do not execute against an existing production n8n installation or expose these local services publicly.
+The setup directory packages these prerequisites in an isolated runtime directory. The renderer changes the worker identities to n8ndemo-dev and n8ndemo-qa, the worker and state ports to 18871–18873, and retains the original versioned sources. The demo n8n instance uses ports 5688/5689 and a separate home and state database. A new execution from this configuration remains pending. See [installation](installation.md). Do not execute against an existing production n8n installation or expose these local services publicly.
 
 ## Limitations
 
