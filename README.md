@@ -59,6 +59,12 @@ No AI inference calls were required during the demonstrated acceptance scenarios
 
 The recorded recovery scenario used a deliberately prepared checkpoint: a development artifact existed but its completion had not been committed to the state database. After the three local services were restarted, n8n resumed the process, reused that artifact, and completed the remaining work. A repeated workflow invocation performed no further worker calls.
 
+## Execution screenshot
+
+![Original n8n execution view showing the nine-node recovery workflow](evidence/workflow-execution.jpg)
+
+*Original execution view, 8 December 2026: recovery execution #3 succeeded in 1.728 seconds; the subsequent invocation succeeded in 772 milliseconds. The screenshot documents the original proof of concept, not the later isolated-instance reproduction. These timings describe this small deterministic test, not AI processing or production performance.*
+
 ## Reproduction from the presentation repository
 
 On 8 December 2026, the recovery acceptance was repeated from repository commit `e63ab3d39cfc09af0a70d9b11204f027a2b2bf9d` using a separate installation on the same Linux host. The instance used newly created Linux identities, a new n8n installation, a separate SQLite database and distinct local ports. Node.js binaries were reused; the original demonstration was stopped, not reset.
@@ -102,4 +108,4 @@ The next step would be to connect actual AI execution services and evaluate the 
 
 - [Installation and reproduction](docs/installation.md): isolated Linux instance setup and acceptance harness. The isolated-instance recovery acceptance passed on 8 December 2026.
 
-An authentic execution screenshot remains pending. This repository is a private review draft; isolated-instance reproduction has passed, but independent-host reproduction has not been tested. No live AI service or production system is included.
+The original execution screenshot and both acceptance records are included. Isolated-instance reproduction has passed, but independent-host reproduction has not been tested. No live AI service or production system is included.
