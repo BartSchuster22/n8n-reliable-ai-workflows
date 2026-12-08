@@ -1,6 +1,6 @@
 # Reproducing the demonstration
 
-**Status:** isolated-instance installer and recovery harness supplied; the new configuration has not yet been executed. The recorded results in evidence/acceptance.json refer to the original tested deployment.
+**Status:** isolated-instance recovery acceptance passed on 8 December 2026 from commit `e63ab3d39cfc09af0a70d9b11204f027a2b2bf9d`. The test used a new installation on the same Linux host, with existing Node.js binaries and a separate n8n package installation. See [reproduction evidence](../evidence/reproduction.md). The original test results remain in evidence/acceptance.json. Independent-host reproduction and the optional shared n8n runtime path have not been tested.
 
 Use an authorized Linux test machine with systemd, Python 3, Git, and Node.js **24.23.0** with npm installed through your trusted runtime distribution. The original host used Python 3.12.3 and SQLite 3.45.1. Allow sufficient free disk space and RAM (the original installation occupied about 4.3 GB). The installer pins n8n 2.50.8; transitive npm dependencies are not locked. This is not a production or security-reviewed installation.
 

@@ -59,6 +59,14 @@ No AI inference calls were required during the demonstrated acceptance scenarios
 
 The recorded recovery scenario used a deliberately prepared checkpoint: a development artifact existed but its completion had not been committed to the state database. After the three local services were restarted, n8n resumed the process, reused that artifact, and completed the remaining work. A repeated workflow invocation performed no further worker calls.
 
+## Reproduction from the presentation repository
+
+On 8 December 2026, the recovery acceptance was repeated from repository commit `e63ab3d39cfc09af0a70d9b11204f027a2b2bf9d` using a separate installation on the same Linux host. The instance used newly created Linux identities, a new n8n installation, a separate SQLite database and distinct local ports. Node.js binaries were reused; the original demonstration was stopped, not reset.
+
+The second installation completed all three work packages with 16 persisted transitions. Following the prepared checkpoint and service restart, eight worker requests were made (seven new executions and one replay). A subsequent invocation made no worker requests. All four artifact hash checks passed, and SQLite integrity was confirmed. No AI inference calls were made.
+
+See the [isolated-instance acceptance report](evidence/rerun-summary.json) and [verification record](evidence/reproduction.md). This demonstrates repeatability in a separate local installation, not independent-machine reproduction or production readiness.
+
 ## Business Value
 
 The potential economic value of this approach lies in reducing repetitive manual coordination, improving process continuity and establishing transparent acceptance procedures.
@@ -92,6 +100,6 @@ The next step would be to connect actual AI execution services and evaluate the 
 - [Acceptance summary](evidence/acceptance.json): recorded results from the original test environment, not a fresh run in this repository.
 - [Technical notes](docs/technical-notes.md): architecture, prerequisites and limitations.
 
-- [Installation and reproduction](docs/installation.md): isolated Linux instance setup and acceptance harness. Scripts supplied; isolated-instance execution pending verification.
+- [Installation and reproduction](docs/installation.md): isolated Linux instance setup and acceptance harness. The isolated-instance recovery acceptance passed on 8 December 2026.
 
-An authentic execution screenshot and isolated-instance acceptance are pending. This repository is a private review draft, not yet a verified reproducible release. No live AI service or production system is included.
+An authentic execution screenshot remains pending. This repository is a private review draft; isolated-instance reproduction has passed, but independent-host reproduction has not been tested. No live AI service or production system is included.

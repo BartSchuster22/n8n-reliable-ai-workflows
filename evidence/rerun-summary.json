@@ -1,0 +1,13 @@
+{
+  "outcome": "PASS",
+  "cards_completed": 3,
+  "transitions": 16,
+  "worker_requests_after_restart": 8,
+  "replayed_worker_requests": 1,
+  "new_worker_requests": 7,
+  "repeat_worker_requests": 0,
+  "conditional_qa_retry": true,
+  "hash_checks": 4,
+  "real_ai_executions": 0,
+  "scope": "isolated-instance recovery acceptance; not concurrent full workflows or crash recovery"
+}
