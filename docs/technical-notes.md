@@ -16,7 +16,7 @@ The recorded recovery run made eight worker requests: seven new executions and o
 
 ## Installation status
 
-The source files require the original directory layout (workers deployed into a bin directory, with sibling artifacts, reports and state directories), separate Linux users n8npoc, n8npoc-dev and n8npoc-qa, the SQLite schema and fixtures, authenticated local service configuration, and n8n credential setup. These prerequisites are not all packaged in this draft. Do not execute against an existing production n8n installation or expose these local services publicly.
+The source files require the original directory layout (workers deployed into a bin directory, with sibling artifacts, reports and state directories), separate Linux users n8npoc, n8npoc-dev and n8npoc-qa, the SQLite schema and fixtures, authenticated local service configuration, and n8n credential setup. The setup directory now packages these prerequisites for a fresh Linux VM; the fresh-host run is pending. See [installation](installation.md). Do not execute against an existing production n8n installation or expose these local services publicly.
 
 ## Limitations
 
